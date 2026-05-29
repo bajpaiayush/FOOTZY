@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FOOTZY - Premier League Live Tracker. Free live commentary, standings, and stats for every Premier League fan." />
+  <title>FOOTZY | Premier League Live Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ======= HEADER ======= -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="FOOTZY Logo" id="brand-logo-img" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'" />
+          <div class="logo-fallback" id="logo-fallback">
+            <span class="logo-ball">⚽</span>
+          </div>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">FOOTZY</h1>
+          <div class="league-selector-wrapper">
+             <select id="league-selector" class="league-selector">
+                <option value="2021" selected>Premier League</option>
+                <option value="2014">Primera Division (La Liga)</option>
+                <option value="2019">Serie A</option>
+                <option value="2002">Bundesliga</option>
+                <option value="2015">Ligue 1</option>
+                <option value="2001">UEFA Champions League</option>
+                <option value="2016">Championship</option>
+                <option value="2003">Eredivisie</option>
+                <option value="2017">Primeira Liga</option>
+                <option value="2013">Campeonato Brasileiro</option>
+                <option value="2000">FIFA World Cup</option>
+                <option value="2018">European Championship</option>
+             </select>
+          </div>
+        </div>
+      </div>
+      <nav class="main-nav" id="main-nav">
+        <a href="#fixtures" class="nav-link active" data-section="fixtures">Fixtures</a>
+        <a href="#table" class="nav-link" data-section="table">Table</a>
+        <a href="#stats" class="nav-link" data-section="stats">Stats</a>
+        <a href="#squads" class="nav-link" data-section="squads">Squads</a>
+      </nav>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <p class="header-tagline">Free live commentary, standings, and stats for every football fan</p>
+  </header>
+
+  <!-- ======= HERO FEATURES SECTION ======= -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <h2 class="section-title">What You Get With FOOTZY</h2>
+      <div class="features-grid">
+
+        <div class="feature-card" id="feature-live-commentary">
+          <div class="feature-icon live-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Live Commentary</h3>
+          <p class="feature-desc">Minute-by-minute match updates</p>
+        </div>
+
+        <div class="feature-card" id="feature-league-table">
+          <div class="feature-icon trophy-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+              <path d="M4 22h16"/>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">League Table</h3>
+          <p class="feature-desc">All 20 teams with stats</p>
+        </div>
+
+        <div class="feature-card" id="feature-fixtures">
+          <div class="feature-icon calendar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Fixtures & Results</h3>
+          <p class="feature-desc">Past, present, and future</p>
+        </div>
+
+        <div class="feature-card" id="feature-player-stats">
+          <div class="feature-icon stats-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Player Stats</h3>
+          <p class="feature-desc">Goals, assists, cards</p>
+        </div>
+
+        <div class="feature-card" id="feature-squads">
+          <div class="feature-icon squad-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Team Squads</h3>
+          <p class="feature-desc">Full squad lists with ratings</p>
+        </div>
+
+        <div class="feature-card" id="feature-lineups">
+          <div class="feature-icon lineup-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              <line x1="12" y1="11" x2="12" y2="17"/>
+              <line x1="9" y1="14" x2="15" y2="14"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Match Lineups</h3>
+          <p class="feature-desc">Formations and tactics</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= MAIN CONTENT ======= -->
+  <main class="main-content" id="main-content">
+    <div class="container">
+
+      <!-- FIXTURES & RESULTS -->
+      <section class="content-section" id="fixtures">
+        <div class="section-header">
+          <div class="section-header-left">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <h2>Fixtures & Results</h2>
+          </div>
+          <div class="live-badge" id="fixtures-live-badge">
+            <span class="live-dot"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+            Live Data
+          </div>
+        </div>
+
+        <!-- No tabs anymore -->
+
+        <div class="fixtures-container" id="fixtures-container">
+          <div class="loading-state" id="fixtures-loading">
+            <div class="spinner"></div>
+            <p>Loading fixtures...</p>
+          </div>
+          <div class="empty-state hidden" id="fixtures-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>No fixtures scheduled for today</p>
+          </div>
+          <div class="fixtures-list hidden" id="fixtures-list"></div>
+          <button id="fixtures-view-more" class="view-more-btn hidden">View More Fixtures</button>
+        </div>
+      </section>
+
+      <!-- TWO COLUMN LAYOUT -->
+      <div class="two-col-layout">
+
+        <!-- PREMIER LEAGUE TABLE -->
+        <section class="content-section table-section" id="table">
+          <div class="section-header">
+            <div class="section-header-left">
+              <svg class="section-icon trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+              </svg>
+              <h2>League Table</h2>
+            </div>
+            <div class="live-badge">
+              <span class="live-dot"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+              Live Data
+            </div>
+          </div>
+
+          <div class="table-wrapper" id="table-wrapper">
+            <div class="loading-state" id="table-loading">
+              <div class="spinner"></div>
+              <p>Loading table...</p>
+            </div>
+            <table class="league-table hidden" id="league-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Team</th>
+                  <th>P</th>
+                  <th>W</th>
+                  <th>D</th>
+                  <th>L</th>
+                  <th>GD</th>
+                  <th>Pts</th>
+                  <th>Form</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+            <div class="table-legend">
+              <span class="legend-item"><span class="legend-dot champions"></span>Champions League</span>
+              <span class="legend-item"><span class="legend-dot europa"></span>Europa League</span>
+              <span class="legend-item"><span class="legend-dot relegation"></span>Relegation</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PLAYER STATISTICS -->
+        <section class="content-section stats-section" id="stats">
+          <div class="section-header">
+            <div class="section-header-left">
+              <h2>Player Statistics</h2>
+            </div>
+            <div class="live-badge">
+              <span class="live-dot"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+              Live Data
+            </div>
+          </div>
+
+          <div class="stats-tabs" id="stats-tabs">
+            <button class="stats-tab active" id="tab-scorers" data-stat="scorers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Top Scorers
+            </button>
+            <button class="stats-tab" id="tab-assists" data-stat="assists">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              Top Assists
+            </button>
+            <button class="stats-tab" id="tab-yellows" data-stat="yellows">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Yellow Cards
+            </button>
+            <button class="stats-tab" id="tab-reds" data-stat="reds">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              Red Cards
+            </button>
+          </div>
+
+          <div class="stats-content" id="stats-content">
+            <div class="loading-state" id="stats-loading">
+              <div class="spinner"></div>
+              <p>Loading stats...</p>
+            </div>
+            <div class="players-list hidden" id="players-list"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- TEAM SQUADS SECTION -->
+      <section class="content-section" id="squads">
+        <div class="section-header">
+          <div class="section-header-left">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <h2>Team Squads</h2>
+          </div>
+        </div>
+
+        <div class="team-selector" id="team-selector">
+          <div class="loading-state" id="teams-loading">
+            <div class="spinner"></div>
+            <p>Loading teams...</p>
+          </div>
+          <div class="teams-grid hidden" id="teams-grid"></div>
+        </div>
+
+        <div class="squad-display hidden" id="squad-display">
+          <div class="squad-header">
+            <button class="back-btn" id="back-to-teams">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              Back to Teams
+            </button>
+            <div class="squad-team-info" id="squad-team-info"></div>
+          </div>
+          <div class="squad-grid" id="squad-grid"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======= LIVE MATCH MODAL ======= -->
+  <div class="modal-overlay hidden" id="match-modal-overlay">
+    <div class="match-modal" id="match-modal">
+      <button class="modal-close" id="modal-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">⚽ FOOTZY</span>
+          <p>Premier League Live Tracker</p>
+        </div>
+        <p class="footer-copy">© 2026 FOOTZY. Data powered by football APIs. For entertainment purposes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating help button -->
+  <button class="help-btn" id="help-btn" aria-label="Help">?</button>
+
+  <!-- ======= AI SCOUT OVERLAY ======= -->
+  <div class="scout-overlay hidden" id="scout-overlay" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="scout-card" id="scout-card"></div>
+  </div>
+
+  <!-- ======= FOOTYCHAT ======= -->
+  <div class="footychat-bubble" id="footychat-bubble" aria-label="FootyChat AI">
+    <span class="footychat-bubble-icon">🤖</span>
+    <span class="footychat-bubble-label">FootyChat</span>
+  </div>
+  <div class="footychat-panel hidden" id="footychat-panel">
+    <div class="footychat-header">
+      <div class="footychat-title">
+        <span class="footychat-icon">🤖</span>
+        <div>
+          <div class="footychat-name">FootyChat</div>
+          <div class="footychat-sub">Powered by Gemini AI</div>
+        </div>
+      </div>
+      <button class="footychat-close" id="footychat-close">✕</button>
+    </div>
+    <div class="footychat-messages" id="footychat-messages">
+      <div class="chat-msg bot-msg"><span>🤖 Hey! I'm FootyChat — your AI football companion. Ask me anything about players, tactics, or the current standings!</span></div>
+    </div>
+    <div class="footychat-input-row">
+      <input id="footychat-input" class="footychat-input" type="text" placeholder="Ask about football..." autocomplete="off" />
+      <button id="footychat-send" class="footychat-send">➤</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

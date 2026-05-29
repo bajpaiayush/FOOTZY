@@ -1,0 +1,14 @@
+# Dependencies — EB runs npm install itself
+node_modules/
+
+# Local environment secrets — NEVER deploy this
+.env
+
+# Git files
+.git/
+.gitignore
+
+# Dev/scratch files
+demo.js
+write_css.js
+*.log
