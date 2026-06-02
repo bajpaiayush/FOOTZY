@@ -8,6 +8,8 @@
   --accent-gold: #f59e0b;
   --accent-green: #10b981;
   --accent-blue: #3b82f6;
+  --accent-orange: #f97316;
+  --accent-conf: #06b6d4;
   --accent-red: #ef4444;
   --text-primary: #ffffff;
   --text-secondary: #c4b5fd;
@@ -168,20 +170,7 @@ body {
 .section-header-left h2 { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
 .section-icon { width: 22px; height: 22px; stroke: var(--purple-light); flex-shrink: 0; }
 .section-icon.trophy { stroke: var(--accent-gold); }
-.live-badge {
-  display: flex; align-items: center; gap: 6px;
-  background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
-  color: var(--accent-green); padding: 5px 12px; border-radius: 20px;
-  font-size: 0.76rem; font-weight: 600;
-}
-.live-dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--accent-green); animation: pulse-dot 1.5s infinite;
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.7); }
-}
+
 
 /* DATE TABS */
 .date-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -260,8 +249,12 @@ body {
 .league-table tbody tr:hover { background: rgba(124,58,237,0.07); }
 .pos-number { font-weight: 700; font-size: 0.78rem; }
 .pos-cl { color: var(--accent-blue) !important; font-weight: 800; }
-.pos-el { color: var(--accent-green) !important; font-weight: 800; }
+.pos-el { color: var(--accent-orange) !important; font-weight: 800; }
+.pos-conf { color: var(--accent-conf) !important; font-weight: 800; }
 .pos-rel { color: var(--accent-red) !important; font-weight: 800; }
+
+/* Zone separator — thin colored line between qualification zones */
+.zone-separator td { border-top: 2px solid rgba(124, 58, 237, 0.35) !important; }
 .team-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .team-row img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
 .pts-bold { font-weight: 800; color: #fff; }
@@ -277,7 +270,8 @@ body {
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.73rem; color: var(--text-muted); }
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .legend-dot.champions { background: var(--accent-blue); }
-.legend-dot.europa { background: var(--accent-green); }
+.legend-dot.europa { background: var(--accent-orange); }
+.legend-dot.conference { background: var(--accent-conf); }
 .legend-dot.relegation { background: var(--accent-red); }
 
 /* PLAYER STATS */
@@ -422,12 +416,55 @@ body {
   justify-content: center; padding: 44px; gap: 12px; color: var(--text-muted);
 }
 .empty-state svg { opacity: 0.25; }
-.spinner {
-  width: 30px; height: 30px; border: 3px solid var(--border);
-  border-top-color: var(--purple-bright); border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+/* ── Universal Soccer Ball Loader ────────────────────────────────────────
+   Use: <div class="ball-loader"><div class="bl-spin"><svg…</svg></div><div class="bl-shadow"></div></div>
+   Size variants: .ball-loader--sm (24px)  |  default (38px)  |  .ball-loader--lg (56px)
+   ─────────────────────────────────────────────────────────────────────── */
+.ball-loader {
+  position: relative;
+  width: 38px; height: 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
+.ball-loader--sm { width: 24px; height: 24px; }
+.ball-loader--lg { width: 56px; height: 56px; }
+
+/* The rotating wrapper — transform ONLY, zero filter */
+.bl-spin {
+  width: 100%; height: 100%;
+  animation: blSpin 0.7s linear infinite;
+  will-change: transform;
+}
+@keyframes blSpin { to { transform: rotate(360deg); } }
+
+/* Inline SVG inside .bl-spin — no CSS filter applied */
+.bl-spin svg { width: 100%; height: 100%; display: block; }
+
+/* Subtle ground shadow that bounces — opacity only */
+.bl-shadow {
+  position: absolute;
+  bottom: -6px; left: 50%;
+  transform: translateX(-50%);
+  width: 70%; height: 6px;
+  border-radius: 50%;
+  background: rgba(168,85,247,0.35);
+  filter: blur(4px);
+  animation: blShadow 0.7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes blShadow {
+  from { opacity: 0.25; transform: translateX(-50%) scaleX(0.6); }
+  to   { opacity: 0.6;  transform: translateX(-50%) scaleX(1); }
+}
+
+/* ── Legacy .spinner kept for backwards safety — maps to ball-loader look ── */
+.spinner {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fff' stroke='%23111' stroke-width='3'/%3E%3Cpolygon points='50,30 33,42 40,63 60,63 67,42' fill='%23111'/%3E%3Cline x1='50' y1='30' x2='50' y2='5' stroke='%23111' stroke-width='2'/%3E%3Cline x1='33' y1='42' x2='10' y2='35' stroke='%23111' stroke-width='2'/%3E%3Cline x1='40' y1='63' x2='25' y2='85' stroke='%23111' stroke-width='2'/%3E%3Cline x1='60' y1='63' x2='75' y2='85' stroke='%23111' stroke-width='2'/%3E%3Cline x1='67' y1='42' x2='90' y2='35' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation: blSpin 0.7s linear infinite;
+  will-change: transform;
+}
 .hidden { display: none !important; }
 
 /* FOOTER */
@@ -437,15 +474,7 @@ body {
 .footer-brand p { color: var(--text-muted); font-size: 0.78rem; margin-top: 3px; }
 .footer-copy { color: var(--text-muted); font-size: 0.76rem; }
 
-/* HELP BTN */
-.help-btn {
-  position: fixed; bottom: 22px; right: 22px;
-  width: 42px; height: 42px; border-radius: 50%;
-  background: var(--bg-card); border: 1px solid var(--border);
-  color: var(--text-secondary); font-size: 1rem; font-weight: 700;
-  cursor: pointer; transition: all 0.2s; z-index: 200;
-}
-.help-btn:hover { background: var(--purple-bright); color: #fff; border-color: var(--purple-bright); }
+
 
 /* RESPONSIVE */
 @media (max-width: 1024px) {
@@ -469,33 +498,195 @@ body {
   .modal-teams { gap: 10px; }
 }
 
-/* WORLD CUP STYLES */
+/* WORLD CUP / TOURNAMENT STYLES — Fully Animated */
 .world-cup-groups-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
   margin-top: 15px;
 }
+
+/* ── Tournament Banner ── */
+.wc-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(245,158,11,0.4);
+  animation: wcBannerIn 0.6s ease both;
+}
+@keyframes wcBannerIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Real photo banner */
+.wc-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.85;
+  filter: brightness(0.65) saturate(1.2);
+}
+/* Gradient overlay on top of the photo so text pops */
+.wc-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10,10,15,0.35) 0%,
+    rgba(10,10,15,0.6) 100%
+  );
+  pointer-events: none;
+}
+/* Fallback gradient (no image) */
+.wc-banner-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    rgba(245,158,11,0.18) 0%,
+    rgba(124,58,237,0.15) 50%,
+    rgba(245,158,11,0.08) 100%
+  );
+  background-size: 200% 200%;
+  animation: wc-gradient-shift 4s ease infinite alternate;
+}
+@keyframes wc-gradient-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.wc-banner-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 32px 24px;
+}
+.wc-banner-over-img .wc-banner-title {
+  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+}
+.wc-banner-over-img .wc-banner-sub {
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+.wc-banner-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #f59e0b, #fff, #f59e0b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+.wc-banner-sub {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.wc-banner-balls {
+  font-size: 1.4rem;
+  margin-top: 8px;
+  animation: wc-balls-bounce 2s ease-in-out infinite;
+}
+@keyframes wc-balls-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* ── WC Legend ── */
+.wc-legend {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+.wc-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.wc-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.wc-legend-dot.advance { background: rgba(59,130,246,0.8); }
+.wc-legend-dot.third   { background: rgba(245,158,11,0.8); }
+
+/* ── Groups Inner Grid ── */
+.wc-groups-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+/* ── Group Card ── */
 .wc-group-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 0;
+  overflow: hidden;
   transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(24px);
+  animation: wcCardIn 0.45s ease var(--g-delay, 0ms) both;
+}
+@keyframes wcCardIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .wc-group-card:hover {
-  border-color: var(--purple-light);
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+  border-color: rgba(245,158,11,0.45);
+  box-shadow: 0 8px 32px rgba(245,158,11,0.12), 0 0 0 1px rgba(245,158,11,0.1);
+  transform: translateY(-3px);
 }
+
+/* ── Group Header ── */
 .wc-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(124,58,237,0.1) 100%);
+  border-bottom: 1px solid rgba(245,158,11,0.2);
   font-family: 'Outfit', sans-serif;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: var(--accent-gold);
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
+  letter-spacing: 0.5px;
 }
+.wc-group-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(245,158,11,0.4);
+}
+.wc-group-trophy {
+  margin-left: auto;
+  font-size: 1.1rem;
+  opacity: 0.7;
+}
+
+/* ── Group Table ── */
 .wc-group-table {
   width: 100%;
   border-collapse: collapse;
@@ -505,46 +696,108 @@ body {
   color: var(--text-muted);
   font-weight: 600;
   text-align: center;
-  padding: 6px 4px;
+  padding: 8px 6px;
   border-bottom: 1px solid var(--border);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 .wc-group-table th:nth-child(2),
 .wc-group-table td:nth-child(2) {
   text-align: left;
 }
 .wc-group-table td {
-  padding: 8px 4px;
+  padding: 9px 6px;
   text-align: center;
-  border-bottom: 1px dashed rgba(255,255,255,0.05);
+  transition: background 0.2s;
+}
+
+/* ── Row Status Colors ── */
+.wc-row-advance {
+  border-left: 3px solid rgba(59,130,246,0.7);
+}
+.wc-row-advance td:first-child { padding-left: 10px; }
+.wc-row-third {
+  border-left: 3px solid rgba(245,158,11,0.6);
+}
+.wc-row-third td:first-child { padding-left: 10px; }
+.wc-row-out {
+  border-left: 3px solid transparent;
+  opacity: 0.7;
+}
+.wc-group-table tbody tr:not(:last-child) td {
+  border-bottom: 1px dashed rgba(255,255,255,0.04);
 }
 .wc-team-row-clickable {
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  opacity: 0;
+  animation: wcRowIn 0.35s ease var(--r-delay, 0ms) both;
 }
-.wc-team-row-clickable:hover {
-  background: rgba(255, 255, 255, 0.03);
+@keyframes wcRowIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
-.wc-pos-num {
-  font-weight: 700;
-  color: var(--text-muted);
+.wc-row-out { animation-name: wcRowIn; } /* reset opacity for out-rows too */
+.wc-team-row-clickable:hover { background: rgba(255,255,255,0.04); }
+.wc-row-advance:hover { background: rgba(59,130,246,0.06) !important; }
+.wc-row-third:hover   { background: rgba(245,158,11,0.06) !important; }
+
+/* ── Position Badges ── */
+.wc-pos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.75rem;
 }
+.wc-pos-1 { background: linear-gradient(135deg, #f59e0b, #fcd34d); color: #000; }
+.wc-pos-2 { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #000; }
+.wc-pos-3 { background: linear-gradient(135deg, #92400e, #b45309); color: #fff; }
+.wc-pos-other { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+
+/* ── Other WC Table Cells ── */
 .wc-team-cell {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 110px;
 }
 .wc-crest {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
+  flex-shrink: 0;
+}
+.wc-crest-fallback {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 .wc-team-name {
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
 }
+.wc-num { color: var(--text-muted); }
+.wc-gd { font-weight: 700; }
 .wc-pts {
   color: #fff;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 0.9rem;
 }
 
 /* ── AI MATCH PREVIEW ─────────────────────────────────────────────────────── */
@@ -657,9 +910,11 @@ body {
   gap: 14px; padding: 44px; color: var(--text-muted);
 }
 .scout-spinner {
-  width: 36px; height: 36px; border: 3px solid var(--border);
-  border-top-color: var(--purple-bright); border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fff' stroke='%23111' stroke-width='3'/%3E%3Cpolygon points='50,30 33,42 40,63 60,63 67,42' fill='%23111'/%3E%3Cline x1='50' y1='30' x2='50' y2='5' stroke='%23111' stroke-width='2'/%3E%3Cline x1='33' y1='42' x2='10' y2='35' stroke='%23111' stroke-width='2'/%3E%3Cline x1='40' y1='63' x2='25' y2='85' stroke='%23111' stroke-width='2'/%3E%3Cline x1='60' y1='63' x2='75' y2='85' stroke='%23111' stroke-width='2'/%3E%3Cline x1='67' y1='42' x2='90' y2='35' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation: blSpin 0.7s linear infinite;
+  will-change: transform;
 }
 .scout-close {
   position: absolute; top: 14px; right: 14px;
@@ -693,6 +948,17 @@ body {
 }
 .scout-rating small { display: block; font-size: 0.6rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 600; }
 .scout-summary { font-size: 0.84rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 16px; }
+
+.scout-market {
+  display: flex; flex-direction: column; gap: 8px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px; padding: 12px; margin-bottom: 16px;
+}
+.scout-market-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+.scout-market-label { color: var(--text-muted); font-weight: 600; }
+.scout-market-val { color: var(--text-main); font-weight: 700; text-align: right; max-width: 60%; }
+.scout-market-val.value { color: var(--accent-green); }
+
 .scout-lists { display: flex; gap: 12px; margin-bottom: 16px; }
 .scout-strengths, .scout-weaknesses { flex: 1; }
 .scout-list-title { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -822,3 +1088,318 @@ body {
 .footychat-send:hover:not(:disabled) { box-shadow: 0 4px 14px rgba(124,58,237,0.45); transform: scale(1.05); }
 .footychat-send:disabled { opacity: 0.5; cursor: wait; }
 
+/* ── MOBILE RESPONSIVENESS ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Header */
+  .header-inner { flex-direction: column; gap: 16px; align-items: center; }
+  .brand { flex-direction: column; text-align: center; gap: 8px; }
+  .brand-logo { width: 50px; height: 50px; }
+  .brand-name { font-size: 2rem; }
+  
+  /* Navigation */
+  .main-nav {
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px; /* space for scrollbar */
+    justify-content: flex-start;
+  }
+  .nav-link { font-size: 0.85rem; padding: 8px 12px; }
+  
+  /* Features Grid */
+  .features-grid { grid-template-columns: 1fr; padding: 16px; }
+  
+  /* World Cup Grid & Squad Grid */
+  .wc-groups-inner, .squad-grid { grid-template-columns: 1fr; gap: 12px; }
+  .teams-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  
+  /* Table Responsiveness */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -20px;
+    padding: 0 20px;
+  }
+  .league-table th, .league-table td { padding: 8px 6px; font-size: 0.8rem; }
+  .team-name-col { max-width: 110px; }
+  .form-badge { width: 16px; height: 16px; font-size: 0.5rem; }
+  
+  /* Stat Cards */
+  .stats-grid { grid-template-columns: 1fr; }
+  
+  /* Modals (Scout) */
+  .scout-card { width: 95%; height: auto; max-height: 90vh; padding: 16px; }
+  .scout-rating { font-size: 1.8rem; }
+  .scout-name { font-size: 1rem; }
+  .scout-stats { gap: 4px; }
+  .scout-lists { flex-direction: column; gap: 10px; }
+  
+  /* FootyChat */
+  .footychat-bubble { bottom: 16px; right: 16px; padding: 10px 14px; }
+  .footychat-panel {
+    width: calc(100vw - 32px);
+    max-height: 75vh;
+    right: 16px;
+    bottom: 76px;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTRO ANIMATION — ABSOLUTELY SMOOTH EDITION
+   Rule: every animated element touches EXACTLY ONE CSS property.
+   No filters on moving elements. No dual-transform conflicts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Overlay container — paint-isolated compositing layer */
+#intro-overlay {
+  position: fixed; inset: 0;
+  background: #06050b;
+  z-index: 99999;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  /* Isolate so the overlay never triggers main-page repaints */
+  contain: strict;
+  will-change: opacity;
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+#intro-overlay.fade-out { opacity: 0; visibility: hidden; }
+
+/* Skip button */
+#intro-skip {
+  position: absolute; top: 20px; right: 20px; z-index: 10;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.85);
+  padding: 7px 16px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: background 0.2s;
+}
+#intro-skip:hover { background: rgba(255,255,255,0.18); }
+
+/* ── Static background elements (zero animation cost) ── */
+.intro-bg-effect {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 60%,
+    rgba(109,40,217,0.18) 0%, transparent 70%);
+}
+
+/* Speed lines via a translateX-only pseudo-element — no background-position */
+.intro-speed-lines {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.intro-speed-lines::after {
+  content: '';
+  position: absolute; top: 0; left: 0; width: 300%; height: 100%;
+  background: repeating-linear-gradient(90deg,
+    transparent 0, transparent 38px,
+    rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 41px
+  );
+  /* skewX is baked into the static background; only translateX animates */
+  transform: skewX(-12deg) translateX(0);
+  animation: speedSlide 1s linear infinite;
+  will-change: transform;
+}
+@keyframes speedSlide {
+  to { transform: skewX(-12deg) translateX(-33.33%); }
+}
+
+/* Static perspective field — no animation needed, looks great as-is */
+.intro-field-perspective {
+  position: absolute; bottom: 0; left: -50%; width: 200%; height: 38%;
+  background:
+    linear-gradient(0deg, rgba(109,40,217,0.12) 0%, transparent 100%),
+    repeating-linear-gradient(0deg,
+      transparent 0, transparent 48px,
+      rgba(255,255,255,0.045) 49px, rgba(255,255,255,0.045) 51px);
+  transform: perspective(280px) rotateX(58deg);
+  transform-origin: top center;
+}
+
+/* ── Scene — fixed size, centred ── */
+.intro-scene {
+  position: relative;
+  width: 640px; height: 280px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   PLAYER LAYER SPLIT:
+     .intro-player  → handles X-axis only  (run-in animation)
+     .player-bob    → handles Y-axis only  (bob animation)
+     .player-svg    → STATIC, zero animation, zero filter
+     .aura          → handles opacity only (pulse animation)
+   Each layer animates exactly ONE property → 100% compositor thread.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.intro-player {
+  position: absolute;
+  bottom: 20px;
+  width: 180px; height: 200px;
+  display: flex; align-items: flex-end; justify-content: center;
+  will-change: transform;
+}
+
+/* Layer 1: X translation (run-in) */
+.left-player  {
+  left: 0;
+  animation: leftRunIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.right-player {
+  right: 0;
+  animation: rightRunIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes leftRunIn {
+  from { transform: translateX(-240px); }
+  to   { transform: translateX(80px); }
+}
+@keyframes rightRunIn {
+  from { transform: translateX(240px); }
+  to   { transform: translateX(-80px); }
+}
+
+/* Layer 2: Y bob — on a SEPARATE child div */
+.player-bob {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: playerBob 0.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes playerBob {
+  from { transform: translateY(0);    }
+  to   { transform: translateY(-6px); }
+}
+
+/* Layer 3: SVG — completely static, NO filter, NO animation */
+.player-svg {
+  width: 140px; height: 160px;
+  display: block;
+  /* Coloured outline glow achieved via stroke on the SVG path — not CSS filter */
+}
+/* Give each SVG its glow colour via a CSS custom property on the stroke */
+.purple-svg { --svg-stroke: #a855f7; }
+.blue-svg   { --svg-stroke: #3b82f6; }
+
+/* Layer 4: Aura blob — opacity only, no scale, no blur animation */
+.aura {
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  /* The blur is applied ONCE at paint time — never re-blurred during animation */
+  filter: blur(32px);
+  animation: auraPulse 1.4s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+.purple-aura {
+  background: radial-gradient(circle, rgba(168,85,247,0.9) 0%, transparent 65%);
+}
+.blue-aura {
+  background: radial-gradient(circle, rgba(59,130,246,0.9) 0%, transparent 65%);
+}
+@keyframes auraPulse {
+  /* Opacity only — the blur layer is NEVER invalidated or re-painted */
+  from { opacity: 0.35; }
+  to   { opacity: 0.72; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   BALL LAYER SPLIT:
+     .intro-ball         → Y-axis only (hover)
+     .ball-spin-wrapper  → Z-rotation only (spin)
+     .ball-svg           → STATIC, no filter
+     .ball-glow          → opacity only (pulse)
+   ───────────────────────────────────────────────────────────────────────── */
+
+.intro-ball {
+  position: absolute;
+  bottom: 30px;
+  left: 50%; transform: translateX(-50%);
+  width: 68px; height: 68px;
+  z-index: 5;
+  animation: ballHover 0.7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ballHover {
+  from { transform: translateX(-50%) translateY(0);    }
+  to   { transform: translateX(-50%) translateY(-9px); }
+}
+
+.ball-spin-wrapper {
+  width: 100%; height: 100%;
+  animation: ballSpin 0.8s linear infinite;
+  will-change: transform;
+}
+@keyframes ballSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* SVG — static, no filter */
+.ball-svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* Glow ring — opacity only, no scale (scale causes blur layer repaint) */
+.ball-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251,191,36,0.55) 0%, transparent 70%);
+  filter: blur(10px);
+  animation: ballGlowPulse 0.7s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes ballGlowPulse {
+  from { opacity: 0.4; }
+  to   { opacity: 0.9; }
+}
+
+/* ── Strike phase: .zoom-in added by JS at 1.5 s ── */
+/* Players push outward via X only (still a single-property animation) */
+.intro-scene.zoom-in .left-player {
+  animation: leftStrike 0.35s ease-out forwards;
+}
+.intro-scene.zoom-in .right-player {
+  animation: rightStrike 0.35s ease-out forwards;
+}
+/* Bob stops — override via a frozen translateY(0) */
+.intro-scene.zoom-in .player-bob {
+  animation: none;
+  transform: translateY(0);
+}
+
+@keyframes leftStrike {
+  from { transform: translateX(80px);  }
+  to   { transform: translateX(155px); }
+}
+@keyframes rightStrike {
+  from { transform: translateX(-80px);  }
+  to   { transform: translateX(-155px); }
+}
+
+/* Ball: scale + opacity only on the outer wrapper (hover stops, scale takes over) */
+.intro-scene.zoom-in .intro-ball {
+  animation: ballLaunch 1.1s cubic-bezier(0.9, 0, 0.1, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes ballLaunch {
+  0%   { transform: translateX(-50%) scale(1);   opacity: 1; }
+  12%  { transform: translateX(-50%) scale(0.85); opacity: 1; }
+  100% { transform: translateX(-50%) scale(85);   opacity: 0; }
+}
+
+/* ── White shockwave flash ── */
+.intro-flash {
+  position: absolute; inset: 0;
+  background: #fff;
+  opacity: 0; pointer-events: none; z-index: 9;
+  transition: opacity 0.1s linear;
+  will-change: opacity;
+}
+.intro-flash.trigger { opacity: 1; }
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  .intro-scene { transform: scale(0.5); transform-origin: center center; }
+}

@@ -12,6 +12,89 @@
 </head>
 <body>
 
+  <!-- ======= INTRO ANIMATION OVERLAY (Blue Lock Style) ======= -->
+  <div id="intro-overlay">
+    <button id="intro-skip">Skip Intro ➔</button>
+
+    <!-- Static background layers — zero animation cost -->
+    <div class="intro-bg-effect"></div>
+    <div class="intro-speed-lines"></div>
+    <div class="intro-field-perspective"></div>
+
+    <div class="intro-scene">
+
+      <!--
+        PLAYER NESTING TRICK for lag-free animation:
+        • Outer .intro-player  → translateX only  (run-in)
+        • Inner .player-bob    → translateY only  (bob)
+        • SVG has NO filter    → zero GPU filter cost
+        • .aura is a sibling of .player-bob inside the outer div,
+          so it travels with the player but has its own opacity animation
+      -->
+
+      <!-- Left Player: Nagi Style (Purple Aura) -->
+      <div class="intro-player left-player">
+        <div class="aura purple-aura"></div>
+        <div class="player-bob">
+          <svg viewBox="0 0 120 120" class="player-svg purple-svg">
+            <!-- Body -->
+            <path d="M 55,20 C 59,20 62,16 60,11 C 58,6 52,5 49,9 C 46,12 51,20 55,20 Z
+                     M 45,28 L 64,24 L 75,42 C 77,45 81,44 79,40 L 68,16 L 40,12 L 15,25 L 8,39 L 17,41 L 22,31 L 33,28 Z
+                     M 41,38 L 53,58 L 74,80 L 67,86 L 46,64 L 25,75 L 12,102 L 2,98 L 18,66 L 32,51 Z"
+                  fill="#131124" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Spiky white hair — no filter applied -->
+            <path d="M 46,12 L 40,8 L 46,7 L 43,2 L 50,5 L 52,0 L 57,6 L 61,2 L 60,8 L 64,5 L 62,11 L 68,10 L 62,16 L 59,13 L 53,15 Z"
+                  fill="#ffffff" stroke="#a855f7" stroke-width="1"/>
+            <!-- Eye highlights — solid fill only, no SVG filter -->
+            <polygon points="53,13 58,11 55,14" fill="#ffffff" opacity="0.9"/>
+            <path d="M 55,14 Q 40,17 30,12 Q 42,20 55,14" fill="#d8b4fe" opacity="0.9"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right Player: Isagi Style (Blue Aura) -->
+      <div class="intro-player right-player">
+        <div class="aura blue-aura"></div>
+        <div class="player-bob">
+          <svg viewBox="0 0 120 120" class="player-svg blue-svg">
+            <!-- Body (mirrored) -->
+            <path d="M 65,20 C 61,20 58,16 60,11 C 62,6 68,5 71,9 C 74,12 69,20 65,20 Z
+                     M 75,28 L 56,24 L 45,42 C 43,45 39,44 41,40 L 52,16 L 80,12 L 105,25 L 112,39 L 103,41 L 98,31 L 87,28 Z
+                     M 79,38 L 67,58 L 46,80 L 53,86 L 74,64 L 95,75 L 108,102 L 118,98 L 102,66 L 88,51 Z"
+                  fill="#131124" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Spiky dark hair — no filter applied -->
+            <path d="M 74,12 L 80,8 L 74,7 L 77,2 L 70,5 L 68,0 L 63,6 L 59,2 L 60,8 L 56,5 L 58,11 L 52,10 L 58,16 L 61,13 L 67,15 Z"
+                  fill="#131124" stroke="#3b82f6" stroke-width="1"/>
+            <!-- Eye highlights — solid fill only -->
+            <polygon points="67,13 62,11 65,14" fill="#ffffff" opacity="0.9"/>
+            <path d="M 65,14 Q 80,17 90,12 Q 78,20 65,14" fill="#93c5fd" opacity="0.9"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Soccer Ball: outer for Y-hover, inner SVG for spin — separated transforms -->
+      <div class="intro-ball">
+        <div class="ball-spin-wrapper">
+          <svg viewBox="0 0 100 100" class="ball-svg">
+            <circle cx="50" cy="50" r="45" fill="#fff" stroke="#000" stroke-width="3"/>
+            <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#000"/>
+            <line x1="50" y1="30" x2="50" y2="5" stroke="#000" stroke-width="2"/>
+            <line x1="33" y1="42" x2="10" y2="35" stroke="#000" stroke-width="2"/>
+            <line x1="40" y1="63" x2="25" y2="85" stroke="#000" stroke-width="2"/>
+            <line x1="60" y1="63" x2="75" y2="85" stroke="#000" stroke-width="2"/>
+            <line x1="67" y1="42" x2="90" y2="35" stroke="#000" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="ball-glow"></div>
+      </div>
+
+    </div><!-- /.intro-scene -->
+
+    <div class="intro-flash"></div>
+  </div>
+
+
+
   <!-- ======= HEADER ======= -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
@@ -157,18 +240,26 @@
             </svg>
             <h2>Fixtures & Results</h2>
           </div>
-          <div class="live-badge" id="fixtures-live-badge">
-            <span class="live-dot"></span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-            Live Data
-          </div>
         </div>
 
         <!-- No tabs anymore -->
 
         <div class="fixtures-container" id="fixtures-container">
           <div class="loading-state" id="fixtures-loading">
-            <div class="spinner"></div>
+            <div class="ball-loader ball-loader--lg">
+              <div class="bl-spin">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/>
+                  <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/>
+                  <line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/>
+                  <line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/>
+                  <line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/>
+                  <line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/>
+                  <line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="bl-shadow"></div>
+            </div>
             <p>Loading fixtures...</p>
           </div>
           <div class="empty-state hidden" id="fixtures-empty">
@@ -200,16 +291,24 @@
               </svg>
               <h2>League Table</h2>
             </div>
-            <div class="live-badge">
-              <span class="live-dot"></span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-              Live Data
-            </div>
           </div>
 
           <div class="table-wrapper" id="table-wrapper">
             <div class="loading-state" id="table-loading">
-              <div class="spinner"></div>
+              <div class="ball-loader ball-loader--lg">
+                <div class="bl-spin">
+                  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/>
+                    <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/>
+                    <line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/>
+                    <line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/>
+                    <line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/>
+                    <line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/>
+                    <line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="bl-shadow"></div>
+              </div>
               <p>Loading table...</p>
             </div>
             <table class="league-table hidden" id="league-table">
@@ -231,6 +330,7 @@
             <div class="table-legend">
               <span class="legend-item"><span class="legend-dot champions"></span>Champions League</span>
               <span class="legend-item"><span class="legend-dot europa"></span>Europa League</span>
+              <span class="legend-item"><span class="legend-dot conference"></span>Conference League</span>
               <span class="legend-item"><span class="legend-dot relegation"></span>Relegation</span>
             </div>
           </div>
@@ -241,11 +341,6 @@
           <div class="section-header">
             <div class="section-header-left">
               <h2>Player Statistics</h2>
-            </div>
-            <div class="live-badge">
-              <span class="live-dot"></span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-              Live Data
             </div>
           </div>
 
@@ -270,7 +365,20 @@
 
           <div class="stats-content" id="stats-content">
             <div class="loading-state" id="stats-loading">
-              <div class="spinner"></div>
+              <div class="ball-loader ball-loader--lg">
+                <div class="bl-spin">
+                  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/>
+                    <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/>
+                    <line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/>
+                    <line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/>
+                    <line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/>
+                    <line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/>
+                    <line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="bl-shadow"></div>
+              </div>
               <p>Loading stats...</p>
             </div>
             <div class="players-list hidden" id="players-list"></div>
@@ -295,7 +403,20 @@
 
         <div class="team-selector" id="team-selector">
           <div class="loading-state" id="teams-loading">
-            <div class="spinner"></div>
+            <div class="ball-loader ball-loader--lg">
+              <div class="bl-spin">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/>
+                  <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/>
+                  <line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/>
+                  <line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/>
+                  <line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/>
+                  <line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/>
+                  <line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="bl-shadow"></div>
+            </div>
             <p>Loading teams...</p>
           </div>
           <div class="teams-grid hidden" id="teams-grid"></div>
@@ -335,17 +456,12 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
-        <div class="footer-brand">
-          <span class="footer-logo">⚽ FOOTZY</span>
-          <p>Premier League Live Tracker</p>
-        </div>
         <p class="footer-copy">© 2026 FOOTZY. Data powered by football APIs. For entertainment purposes.</p>
       </div>
     </div>
   </footer>
 
-  <!-- Floating help button -->
-  <button class="help-btn" id="help-btn" aria-label="Help">?</button>
+
 
   <!-- ======= AI SCOUT OVERLAY ======= -->
   <div class="scout-overlay hidden" id="scout-overlay" onclick="if(event.target===this)this.classList.add('hidden')">
@@ -353,23 +469,23 @@
   </div>
 
   <!-- ======= FOOTYCHAT ======= -->
-  <div class="footychat-bubble" id="footychat-bubble" aria-label="FootyChat AI">
+  <div class="footychat-bubble" id="footychat-bubble" aria-label="Footzy Chat AI">
     <span class="footychat-bubble-icon">🤖</span>
-    <span class="footychat-bubble-label">FootyChat</span>
+    <span class="footychat-bubble-label">Footzy Chat</span>
   </div>
   <div class="footychat-panel hidden" id="footychat-panel">
     <div class="footychat-header">
       <div class="footychat-title">
         <span class="footychat-icon">🤖</span>
         <div>
-          <div class="footychat-name">FootyChat</div>
-          <div class="footychat-sub">Powered by Gemini AI</div>
+          <div class="footychat-name">Footzy Chat</div>
+          <div class="footychat-sub">Powered by Footzy AI</div>
         </div>
       </div>
       <button class="footychat-close" id="footychat-close">✕</button>
     </div>
     <div class="footychat-messages" id="footychat-messages">
-      <div class="chat-msg bot-msg"><span>🤖 Hey! I'm FootyChat — your AI football companion. Ask me anything about players, tactics, or the current standings!</span></div>
+      <div class="chat-msg bot-msg"><span>🤖 Hey! I'm Footzy Chat — your AI football companion. Ask me anything about players, tactics, or the current standings!</span></div>
     </div>
     <div class="footychat-input-row">
       <input id="footychat-input" class="footychat-input" type="text" placeholder="Ask about football..." autocomplete="off" />

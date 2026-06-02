@@ -9,6 +9,78 @@ function getSeason(leagueId) {
   return 2025; // Default standard leagues
 }
 
+// ── EUROPEAN QUALIFICATION ZONES PER LEAGUE ──────────────────────────────
+// Each league maps position index (0-based) to a CSS class
+// Zones: pos-cl (UCL/blue), pos-el (UEL/orange), pos-conf (UECL/green), pos-rel (relegation/red)
+const LEAGUE_ZONES = {
+  2021: { // Premier League: Top 5 UCL, 6 UEL, 7 UECL, bottom 3 rel (20 teams)
+    cl: [0,1,2,3,4], el: [5], conf: [6], rel: [17,18,19]
+  },
+  2014: { // La Liga: Top 5 UCL, 6 UEL, 7 UECL, bottom 3 rel (20 teams)
+    cl: [0,1,2,3,4], el: [5], conf: [6], rel: [17,18,19]
+  },
+  2019: { // Serie A: Top 4 UCL, 5-6 UEL, 7 UECL, bottom 3 rel (20 teams)
+    cl: [0,1,2,3], el: [4,5], conf: [6], rel: [17,18,19]
+  },
+  2002: { // Bundesliga: Top 4 UCL, 5-6 UEL, 7 UECL, bottom 2 rel (18 teams)
+    cl: [0,1,2,3], el: [4,5], conf: [6], rel: [16,17]
+  },
+  2015: { // Ligue 1: Top 4 UCL, 5 UEL, 6 UECL, bottom 3 rel (18 teams)
+    cl: [0,1,2,3], el: [4], conf: [5], rel: [15,16,17]
+  },
+  2003: { // Eredivisie: Top 2 UCL, 3 UEL, 4 UECL, bottom 2 rel (18 teams)
+    cl: [0,1], el: [2], conf: [3], rel: [16,17]
+  },
+  2017: { // Primeira Liga: Top 2 UCL, 3-4 UEL, 5 UECL, bottom 2 rel (18 teams)
+    cl: [0,1], el: [2,3], conf: [4], rel: [16,17]
+  },
+  2016: { // Championship: Top 2 Promoted auto, 3-6 Playoffs, bottom 3 rel (24 teams)
+    cl: [0,1], el: [2,3,4,5], conf: [], rel: [21,22,23]
+  },
+  2013: { // Campeonato Brasileiro: Top 4 UCL (Libertadores), 5-8 UEL (Sudamericana), bottom 4 rel (20)
+    cl: [0,1,2,3], el: [4,5,6,7], conf: [], rel: [16,17,18,19]
+  },
+};
+
+// Default zone config for leagues without specific mapping
+const DEFAULT_ZONE = {
+  cl: [0,1,2,3], el: [4], conf: [5], rel: []
+};
+
+function getPosClass(index, leagueId) {
+  const zone = LEAGUE_ZONES[leagueId] || DEFAULT_ZONE;
+  if (zone.cl.includes(index)) return 'pos-cl';
+  if (zone.el.includes(index)) return 'pos-el';
+  if (zone.conf.includes(index)) return 'pos-conf';
+  if (zone.rel.includes(index)) return 'pos-rel';
+  return 'pos-number';
+}
+
+// Legend labels per league type
+function getLegendItems(leagueId) {
+  if (leagueId === 2016) {
+    return [
+      { cls: 'champions', label: 'Automatic Promotion' },
+      { cls: 'europa', label: 'Playoff' },
+      { cls: 'relegation', label: 'Relegation' },
+    ];
+  }
+  if (leagueId === 2013) {
+    return [
+      { cls: 'champions', label: 'Copa Libertadores' },
+      { cls: 'europa', label: 'Copa Sudamericana' },
+      { cls: 'relegation', label: 'Relegation' },
+    ];
+  }
+  const zone = LEAGUE_ZONES[leagueId] || DEFAULT_ZONE;
+  const items = [];
+  if (zone.cl.length) items.push({ cls: 'champions', label: 'Champions League' });
+  if (zone.el.length) items.push({ cls: 'europa', label: 'Europa League' });
+  if (zone.conf.length) items.push({ cls: 'conference', label: 'Conference League' });
+  if (zone.rel.length) items.push({ cls: 'relegation', label: 'Relegation' });
+  return items;
+}
+
 // ── State ──────────────────────────────────────────────────────────────────
 const state = {
   showAllFixtures: false,
@@ -87,7 +159,7 @@ async function loadFixtures() {
   if (!state.allFixtures.length) {
     show(loading); hide(empty); hide(list);
     list.innerHTML = '';
-    const data = await apiFetch(`/competitions/${CURRENT_LEAGUE_ID}/matches?season=${SEASON}`);
+    const data = await apiFetch(`/competitions/${CURRENT_LEAGUE_ID}/matches?season=${getSeason(CURRENT_LEAGUE_ID)}`);
     if (data && data.error) {
       hide(loading);
       show(empty);
@@ -259,7 +331,7 @@ async function openMatchModal(m) {
     <div class="modal-ai-section" id="modal-ai-section">
       <button class="ai-preview-btn" id="ai-preview-btn" onclick="loadMatchPreview()">
         <span class="ai-btn-icon">🤖</span> AI Tactical Analysis
-        <span class="ai-btn-sub">Powered by Gemini</span>
+        <span class="ai-btn-sub">Powered by Footzy AI</span>
       </button>
       <div class="ai-preview-result hidden" id="ai-preview-result"></div>
     </div>`;
@@ -312,47 +384,137 @@ async function loadStandings() {
   // --- SPECIAL CASE: FIFA WORLD CUP (ID 2000) OR EUROPEAN CHAMPIONSHIP (ID 2018) ---
   if (CURRENT_LEAGUE_ID === 2000 || CURRENT_LEAGUE_ID === 2018) {
     show(groupsContainer);
-    
-    groupsContainer.innerHTML = data.standings.map(groupStage => {
-      const groupName = groupStage.group ? groupStage.group.replace('_', ' ') : 'Group Stage';
-      const rows = groupStage.table;
+    const isTournament = CURRENT_LEAGUE_ID === 2000;
+    const tournamentName = isTournament ? '🌍 FIFA World Cup 2026' : '🏆 UEFA Euro 2024';
+
+    const bannerImg = isTournament ? 'wc_banner.png' : null;
+    groupsContainer.innerHTML = `
+      <div class="wc-banner">
+        ${bannerImg
+          ? `<img class="wc-banner-img" src="${bannerImg}" alt="${tournamentName}">`
+          : '<div class="wc-banner-bg"></div>'}
+        <div class="wc-banner-content ${bannerImg ? 'wc-banner-over-img' : ''}">
+          <div class="wc-banner-title">${tournamentName}</div>
+          <div class="wc-banner-sub">Group Stage Standings · Click any team to view squad</div>
+        </div>
+      </div>
+      <div class="wc-legend">
+        <span class="wc-legend-item advance"><span class="wc-legend-dot advance"></span>Advance to Round of 16</span>
+        <span class="wc-legend-item third"><span class="wc-legend-dot third"></span>Best 3rd Place</span>
+      </div>
+      <div class="wc-groups-inner" id="wc-groups-inner">
+        <div class="loading-state"><div class="ball-loader ball-loader--lg"><div class="bl-spin"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/><polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/><line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/><line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/><line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/><line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/><line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/></svg></div><div class="bl-shadow"></div></div><p>Building group tables from live match data…</p></div>
+      </div>
+    `;
+
+    const innerGrid = groupsContainer.querySelector('#wc-groups-inner');
+
+    // ── Fetch GROUP_STAGE matches — these carry the `group` field ──────────
+    const season = getSeason(CURRENT_LEAGUE_ID);
+    const matchData = await apiFetch(
+      `/competitions/${CURRENT_LEAGUE_ID}/matches?season=${season}&stage=GROUP_STAGE`
+    );
+
+    if (!matchData || matchData.error || !matchData.matches?.length) {
+      innerGrid.innerHTML = `<p style="color:var(--accent-red);padding:20px;text-align:center;font-weight:600">
+        Could not load match data: ${matchData?.error || 'No matches found.'}</p>`;
+      return;
+    }
+
+    // ── Build group tables dynamically from match results ─────────────────
+    const groups = {}; // { 'GROUP_A': { teams: {id: {...stats}}, order: [id,...] } }
+
+    for (const match of matchData.matches) {
+      const grp = match.group; // e.g. "GROUP_A"
+      if (!grp) continue;
+
+      if (!groups[grp]) groups[grp] = { teams: {} };
+
+      const ensureTeam = (t) => {
+        if (!groups[grp].teams[t.id]) {
+          groups[grp].teams[t.id] = {
+            id: t.id, name: t.name, shortName: t.shortName,
+            crest: t.crest, tla: t.tla,
+            played: 0, won: 0, draw: 0, lost: 0,
+            gf: 0, ga: 0, pts: 0
+          };
+        }
+        return groups[grp].teams[t.id];
+      };
+
+      const home = ensureTeam(match.homeTeam);
+      const away = ensureTeam(match.awayTeam);
+
+      const ft = match.score?.fullTime;
+      if (ft?.home != null && ft?.away != null &&
+          ['FINISHED', 'AWARDED'].includes(match.status)) {
+        const hg = ft.home, ag = ft.away;
+        home.played++; away.played++;
+        home.gf += hg; home.ga += ag;
+        away.gf += ag; away.ga += hg;
+        if (hg > ag)      { home.won++; home.pts += 3; away.lost++; }
+        else if (hg < ag) { away.won++; away.pts += 3; home.lost++; }
+        else              { home.draw++; home.pts++; away.draw++; away.pts++; }
+      }
+    }
+
+    // ── Sort groups alphabetically & teams by Pts → GD → GF ──────────────
+    const sortedGroupKeys = Object.keys(groups).sort();
+
+    innerGrid.innerHTML = sortedGroupKeys.map((grpKey, gIdx) => {
+      const groupName = grpKey.replace(/_/g, ' '); // "GROUP A"
+      const groupLetter = groupName.split(' ').pop(); // "A"
+
+      const rows = Object.values(groups[grpKey].teams).sort((a, b) => {
+        const ptsDiff = b.pts - a.pts;
+        if (ptsDiff !== 0) return ptsDiff;
+        const gdA = a.gf - a.ga, gdB = b.gf - b.ga;
+        if (gdB !== gdA) return gdB - gdA;
+        return b.gf - a.gf;
+      });
 
       return `
-        <div class="wc-group-card">
-          <div class="wc-group-header">${groupName}</div>
+        <div class="wc-group-card" style="--g-delay: ${gIdx * 60}ms">
+          <div class="wc-group-header">
+            <div class="wc-group-badge">${groupLetter}</div>
+            <span>${groupName}</span>
+            <div class="wc-group-trophy">🏅</div>
+          </div>
           <table class="wc-group-table">
             <thead>
               <tr>
-                <th>Pos</th>
-                <th>Team</th>
-                <th>P</th>
-                <th>W</th>
-                <th>D</th>
-                <th>L</th>
-                <th>GD</th>
-                <th>Pts</th>
+                <th>#</th><th>Team</th><th>P</th><th>W</th>
+                <th>D</th><th>L</th><th>GD</th><th>Pts</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.map(r => `
-                <tr class="wc-team-row-clickable" data-team-id="${r.team.id}" data-team-name="${r.team.name}" data-team-crest="${r.team.crest || ''}">
-                  <td><span class="wc-pos-num">${r.position}</span></td>
+              ${rows.map((r, rowIdx) => {
+                const rowCls = rowIdx < 2 ? 'wc-row-advance' : rowIdx === 2 ? 'wc-row-third' : 'wc-row-out';
+                const posBadgeCls = rowIdx === 0 ? 'wc-pos-1' : rowIdx === 1 ? 'wc-pos-2' : rowIdx === 2 ? 'wc-pos-3' : 'wc-pos-other';
+                const gd = (r.gf - r.ga);
+                const gdStr = gd > 0 ? `+${gd}` : `${gd}`;
+                return `
+                <tr class="wc-team-row-clickable ${rowCls}"
+                    data-team-id="${r.id}" data-team-name="${r.name}" data-team-crest="${r.crest || ''}"
+                    style="--r-delay: ${rowIdx * 40 + gIdx * 60}ms">
+                  <td><span class="wc-pos-badge ${posBadgeCls}">${rowIdx + 1}</span></td>
                   <td class="wc-team-cell">
-                    ${r.team.crest ? `<img class="wc-crest" src="${r.team.crest}" alt="${r.team.shortName || r.team.name}">` : ''}
-                    <span class="wc-team-name">${r.team.shortName || r.team.name}</span>
+                    ${r.crest
+                      ? `<img class="wc-crest" src="${r.crest}" alt="${r.shortName || r.name}" onerror="this.style.display='none'">`
+                      : `<div class="wc-crest-fallback">${(r.tla || r.shortName || r.name).substring(0,3)}</div>`}
+                    <span class="wc-team-name">${r.shortName || r.name}</span>
                   </td>
-                  <td>${r.playedGames}</td>
-                  <td>${r.won}</td>
-                  <td>${r.draw}</td>
-                  <td>${r.lost}</td>
-                  <td>${r.goalDifference > 0 ? '+' : ''}${r.goalDifference}</td>
-                  <td><strong class="wc-pts">${r.points}</strong></td>
-                </tr>
-              `).join('')}
+                  <td class="wc-num">${r.played}</td>
+                  <td class="wc-num">${r.won}</td>
+                  <td class="wc-num">${r.draw}</td>
+                  <td class="wc-num">${r.lost}</td>
+                  <td class="wc-num wc-gd">${gdStr}</td>
+                  <td><strong class="wc-pts">${r.pts}</strong></td>
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
-        </div>
-      `;
+        </div>`;
     }).join('');
 
     // Attach click events to World Cup teams to instantly open their squad in the "Squads" tab!
@@ -391,13 +553,19 @@ async function loadStandings() {
     state.standings = rows;
 
     tbody.innerHTML = rows.map((r, i) => {
-      const posClass = i < 4 ? 'pos-cl' : i < 6 ? 'pos-el' : i >= 17 ? 'pos-rel' : 'pos-number';
+      const posClass = getPosClass(i, CURRENT_LEAGUE_ID);
       const form = (r.form || '').split(',').slice(-5).map(f => {
         if (!f) return '';
         const cls = f==='W'?'form-w':f==='D'?'form-d':'form-l';
         return `<span class="form-badge ${cls}">${f}</span>`;
       }).join('');
-      return `<tr>
+
+      // Add a zone separator line above each new zone
+      const prevClass = i > 0 ? getPosClass(i - 1, CURRENT_LEAGUE_ID) : null;
+      const zoneChanged = prevClass && prevClass !== posClass && posClass !== 'pos-number' && prevClass !== 'pos-number';
+      const rowClass = zoneChanged ? 'zone-separator' : '';
+
+      return `<tr class="${rowClass}">
         <td><span class="${posClass}">${r.position}</span></td>
         <td><div class="team-row">${r.team.crest?`<img src="${r.team.crest}" alt="${r.team.shortName}" onerror="this.style.display='none'">`:''}${r.team.shortName||r.team.name}</div></td>
         <td>${r.playedGames}</td><td>${r.won}</td><td>${r.draw}</td><td>${r.lost}</td>
@@ -406,6 +574,14 @@ async function loadStandings() {
         <td><div class="form-badges">${form}</div></td>
       </tr>`;
     }).join('');
+
+    // Update the legend dynamically
+    if (legend) {
+      const legendItems = getLegendItems(CURRENT_LEAGUE_ID);
+      legend.innerHTML = legendItems.map(item =>
+        `<span class="legend-item"><span class="legend-dot ${item.cls}"></span>${item.label}</span>`
+      ).join('');
+    }
   }
 }
 
@@ -527,13 +703,35 @@ function findJerseyNumber(playerName, apiSportsSquad) {
   return null;
 }
 
+// ── POSITION NORMALIZER ────────────────────────────────────────────────────
+// football-data.org returns granular positions — map them to our 4 buckets
+function normalizePosition(apiPos) {
+  if (!apiPos) return 'Midfielder';
+  const p = apiPos.toLowerCase();
+  if (p === 'goalkeeper') return 'Goalkeeper';
+  if (
+    p.includes('back') || p.includes('centre-back') || p.includes('center-back') ||
+    p === 'defence' || p === 'defender' || p === 'sweeper' ||
+    p.includes('libero') || p === 'cb' || p === 'lb' || p === 'rb'
+  ) return 'Defender';
+  if (
+    p.includes('forward') || p.includes('winger') || p.includes('striker') ||
+    p === 'offence' || p === 'attack' || p === 'centre-forward' ||
+    p === 'center-forward' || p === 'second striker' || p === 'cf' ||
+    p === 'lw' || p === 'rw' || p === 'st' || p === 'ss' ||
+    p.includes('attacking') && p.includes('wing')
+  ) return 'Forward';
+  // Everything else (central mid, defensive mid, attacking mid, etc.) → Midfielder
+  return 'Midfielder';
+}
+
 async function loadSquad(teamId, teamName, teamCrest) {
   const teamsGrid   = document.getElementById('teams-grid');
   const squadDisplay = document.getElementById('squad-display');
   const squadGrid   = document.getElementById('squad-grid');
   const teamInfo    = document.getElementById('squad-team-info');
   hide(teamsGrid); show(squadDisplay);
-  squadGrid.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Loading squad...</p></div>';
+  squadGrid.innerHTML = '<div class="loading-state"><div class="ball-loader ball-loader--lg"><div class="bl-spin"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/><polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/><line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/><line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/><line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/><line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/><line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/></svg></div><div class="bl-shadow"></div></div><p>Loading squad...</p></div>';
   teamInfo.innerHTML = `${teamCrest?`<img src="${teamCrest}" alt="${teamName}">`:''}  <h3>${teamName}</h3>
     <span class="squad-ai-hint">Click any player for AI Scout Report</span>`;
 
@@ -546,7 +744,12 @@ async function loadSquad(teamId, teamName, teamCrest) {
   }
 
   const byPos = { Goalkeeper:[], Defender:[], Midfielder:[], Forward:[] };
-  squad.forEach(p => { (byPos[p.position] || byPos['Midfielder']).push(p); });
+  squad.forEach(p => {
+    const bucket = normalizePosition(p.position);
+    let display = p.position || bucket;
+    if (display.toLowerCase() === 'offence') display = 'Attack';
+    byPos[bucket].push({ ...p, displayPos: display });
+  });
 
   squadGrid.innerHTML = Object.entries(byPos).flatMap(([pos, players]) =>
     players.map(p => `
@@ -554,7 +757,7 @@ async function loadSquad(teamId, teamName, teamCrest) {
         <span class="squad-player-num" data-player="${p.name}">${p.shirtNumber ?? '#'}</span>
         <div class="squad-player-info">
           <div class="player-name">${p.name}</div>
-          <div class="player-pos">${pos}</div>
+          <div class="player-pos">${p.displayPos || pos}</div>
         </div>
         <span class="squad-scout-icon">🔍</span>
       </div>`)
@@ -589,7 +792,7 @@ async function loadMatchPreview() {
   const result = document.getElementById('ai-preview-result');
   if (!btn || !result) return;
 
-  btn.innerHTML = '<span class="ai-btn-icon">⏳</span> Analysing... <span class="ai-btn-sub">Gemini is thinking</span>';
+  btn.innerHTML = '<span class="ai-btn-icon">⏳</span> Analysing... <span class="ai-btn-sub">AI is compiling report</span>';
   btn.disabled = true;
 
   const { home, away, m } = window._currentMatch || {};
@@ -622,7 +825,7 @@ async function loadMatchPreview() {
     result.innerHTML = `
       <div class="ai-preview-card">
         <div class="ai-preview-header">
-          <span class="ai-gemini-badge">✨ Gemini AI</span>
+          <span class="ai-gemini-badge">✨ AI Analyst</span>
           <span class="ai-style-tag">${data.style || ''}</span>
         </div>
         <p class="ai-preview-text">${data.preview}</p>
@@ -659,9 +862,22 @@ async function scoutPlayer(playerName, teamName, position) {
   overlay.classList.remove('hidden');
   card.innerHTML = `
     <div class="scout-loading">
-      <div class="scout-spinner"></div>
+      <div class="ball-loader ball-loader--lg">
+        <div class="bl-spin">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="3"/>
+            <polygon points="50,30 33,42 40,63 60,63 67,42" fill="#111"/>
+            <line x1="50" y1="30" x2="50" y2="5" stroke="#111" stroke-width="2"/>
+            <line x1="33" y1="42" x2="10" y2="35" stroke="#111" stroke-width="2"/>
+            <line x1="40" y1="63" x2="25" y2="85" stroke="#111" stroke-width="2"/>
+            <line x1="60" y1="63" x2="75" y2="85" stroke="#111" stroke-width="2"/>
+            <line x1="67" y1="42" x2="90" y2="35" stroke="#111" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="bl-shadow"></div>
+      </div>
       <p>Scouting <strong>${playerName}</strong>…</p>
-      <small>Gemini AI is generating report</small>
+      <small>Footzy AI is generating report</small>
     </div>`;
 
   try {
@@ -688,6 +904,18 @@ async function scoutPlayer(playerName, teamName, position) {
         <div class="scout-rating">${d.rating}<small>OVR</small></div>
       </div>
       <p class="scout-summary">${d.summary}</p>
+      
+      <div class="scout-market">
+        <div class="scout-market-row">
+          <span class="scout-market-label">Transfermarkt Value:</span>
+          <span class="scout-market-val value">${d.marketValue || 'N/A'}</span>
+        </div>
+        <div class="scout-market-row">
+          <span class="scout-market-label">Recent Transfer:</span>
+          <span class="scout-market-val">${d.transferHistory || 'Unknown'}</span>
+        </div>
+      </div>
+
       <div class="scout-lists">
         <div class="scout-strengths">
           <div class="scout-list-title">✅ Strengths</div>
@@ -749,7 +977,7 @@ function initFootyChat() {
       messages.innerHTML += `<div class="chat-msg bot-msg"><span>🤖 ${data.reply || data.error}</span></div>`;
     } catch (e) {
       document.getElementById('chat-thinking')?.remove();
-      messages.innerHTML += `<div class="chat-msg bot-msg"><span>⚠️ Could not connect to Gemini.</span></div>`;
+      messages.innerHTML += `<div class="chat-msg bot-msg"><span>⚠️ Could not connect to AI service.</span></div>`;
     }
     sendBtn.disabled = false;
     messages.scrollTop = messages.scrollHeight;
@@ -759,7 +987,58 @@ function initFootyChat() {
   input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 }
 
+function initIntro() {
+  const overlay = document.getElementById('intro-overlay');
+  const skipBtn = document.getElementById('intro-skip');
+  const scene = document.querySelector('.intro-scene');
+  const flash = document.querySelector('.intro-flash');
+  
+  if (!overlay) return;
+
+  let introTimeout1, introTimeout2, introTimeout3, introTimeout4;
+
+  const endIntro = () => {
+    // Clear any pending timeouts in case user skips
+    clearTimeout(introTimeout1);
+    clearTimeout(introTimeout2);
+    clearTimeout(introTimeout3);
+    clearTimeout(introTimeout4);
+    
+    overlay.classList.add('fade-out');
+    setTimeout(() => {
+      overlay.style.display = 'none';
+    }, 800);
+  };
+
+  // Skip button click handler
+  skipBtn.addEventListener('click', endIntro);
+
+  // Timeline:
+  // 1. Zoom and kick strike at 1.5s
+  introTimeout1 = setTimeout(() => {
+    scene.classList.add('zoom-in');
+  }, 1500);
+
+  // 2. White flash impact at 2.4s
+  introTimeout2 = setTimeout(() => {
+    flash.classList.add('trigger');
+  }, 2400);
+
+  // 3. Start overlay fadeout at 2.55s
+  introTimeout3 = setTimeout(() => {
+    overlay.classList.add('fade-out');
+  }, 2550);
+
+  // 4. Fully hide overlay at 3.35s
+  introTimeout4 = setTimeout(() => {
+    overlay.style.display = 'none';
+  }, 3350);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  // Initialize Blue Lock Intro Overlay
+  initIntro();
+
   // Load all sections
   loadFixtures();
   loadStandings();
@@ -837,14 +1116,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Help button
-  document.getElementById('help-btn').addEventListener('click', () => {
-    alert('FOOTZY - Premier League Live Tracker\n\nTo enable live data:\n1. Visit football-data.org\n2. Sign up for a free API key\n3. Replace YOUR_API_KEY at the top of app.js\n\nFree tier includes: Fixtures, Standings, Top Scorers & Team Squads.');
-  });
-
   // Auto-refresh live data every 60 seconds
   setInterval(async () => {
-    const data = await apiFetch(`/competitions/${CURRENT_LEAGUE_ID}/matches?season=${SEASON}`);
+    const data = await apiFetch(`/competitions/${CURRENT_LEAGUE_ID}/matches?season=${getSeason(CURRENT_LEAGUE_ID)}`);
     if (data?.matches) {
       state.allFixtures = data.matches;
       loadFixtures();

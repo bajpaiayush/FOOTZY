@@ -9,6 +9,5 @@ node_modules/
 .gitignore
 
 # Dev/scratch files
-demo.js
 write_css.js
 *.log

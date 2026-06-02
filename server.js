@@ -19,10 +19,9 @@ app.use((req, res, next) => {
 
 // ── GEMINI AI ROUTES ────────────────────────────────────────────────────────
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-
 function getGeminiModel() {
-  return genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+  return genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
 }
 
 // 1. AI Tactical Match Preview & Prediction
@@ -88,6 +87,8 @@ Respond ONLY with valid JSON in this exact format (no markdown, no extra text):
   "summary": "2 sentences about their career and impact at ${teamName || 'their club'}",
   "strengths": ["strength 1 (max 4 words)", "strength 2 (max 4 words)", "strength 3 (max 4 words)"],
   "weaknesses": ["weakness 1 (max 4 words)", "weakness 2 (max 4 words)"],
+  "marketValue": "Estimated Transfermarkt value (e.g. '€45.00m' or '£38m')",
+  "transferHistory": "Recent notable transfer (e.g. 'Joined from Ajax in 2022 for €57m' or 'Academy graduate')",
   "legend": "Name of a legendary player they are compared to",
   "legendReason": "One sentence explaining why",
   "rating": 82,
@@ -285,6 +286,20 @@ app.get('/api/*', async (req, res) => {
       return res.status(response.status).json({ error: text });
     }
     const data = await response.json();
+
+    // --- MANUAL SQUAD OVERRIDES ---
+    // Inject Ricardo Velho (Portugal ID: 765) if missing from API
+    const velho = { id: 999991, name: "Ricardo Velho", position: "Goalkeeper", dateOfBirth: "1998-09-02", nationality: "Portugal" };
+    
+    if (apiPath === '/teams/765' && data.squad) {
+      if (!data.squad.some(p => p.name.includes('Velho'))) data.squad.push(velho);
+    } else if (apiPath.includes('/teams') && data.teams) {
+      const portugal = data.teams.find(t => t.id === 765);
+      if (portugal && portugal.squad && !portugal.squad.some(p => p.name.includes('Velho'))) {
+        portugal.squad.push(velho);
+      }
+    }
+
     res.json(data);
   } catch (err) {
     console.error('Proxy error:', err.message);
